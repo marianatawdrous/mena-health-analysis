@@ -1,0 +1,80 @@
+// =====================================================================
+// DAX measures: Diabetes, Obesity and Health Spending in MENA
+// Model: Countries (1) -> Diabetes, Obesity, Spending (many), joined on Code
+// Notes: Diabetes has 2011 and 2024 (plus 2000 for Bahrain only).
+//        Obesity is annual 1980-2024. Spending is annual 2000-2023.
+// =====================================================================
+
+
+// ---------- Base measures (one year each, to avoid mixing years) ----------
+
+Avg Diabetes 2024 =
+CALCULATE(AVERAGE(Diabetes[Diabetes_pct]), Diabetes[Year] = 2024)
+
+Avg Obesity 2024 =
+CALCULATE(AVERAGE(Obesity[Obesity_pct]), Obesity[Year] = 2024)
+
+Avg Health Spend 2023 =
+CALCULATE(AVERAGE(Spending[Health_Spend]), Spending[Year] = 2023)
+
+
+// ---------- Ranking ----------
+// HASONEVALUE keeps the Total row blank (a total has no rank).
+
+Diabetes Rank =
+IF(
+    HASONEVALUE(Countries[Country]),
+    RANKX(ALL(Countries[Country]), [Avg Diabetes 2024], , DESC)
+)
+
+
+// ---------- Year over year ----------
+// Compares the latest year in context with the year before.
+// Returns BLANK (not a wrong number) if the previous year is missing.
+
+Obesity Change vs Prev Year =
+VAR y    = MAX(Obesity[Year])
+VAR cur  = CALCULATE(AVERAGE(Obesity[Obesity_pct]), Obesity[Year] = y)
+VAR prev = CALCULATE(AVERAGE(Obesity[Obesity_pct]), Obesity[Year] = y - 1)
+RETURN
+    IF(ISBLANK(prev), BLANK(), cur - prev)
+
+
+// ---------- Trend ----------
+
+Obesity Yearly Avg =
+AVERAGE(Obesity[Obesity_pct])
+
+// 5-year rolling average. For 1980-1983 fewer than 5 years exist,
+// so the average uses the years available.
+Obesity 5Y Rolling Avg =
+VAR y = MAX(Obesity[Year])
+RETURN
+    CALCULATE(
+        AVERAGE(Obesity[Obesity_pct]),
+        FILTER(ALL(Obesity[Year]), Obesity[Year] > y - 5 && Obesity[Year] <= y)
+    )
+
+
+// ---------- Share of total ----------
+
+Country Count =
+COUNTROWS(Countries)
+
+% of Countries =
+DIVIDE([Country Count], CALCULATE([Country Count], ALL(Countries)))
+
+
+// ---------- Recommendation flag ----------
+// ALL(Countries) removes slicer filters, so the averages are always
+// the MENA averages (16.4% diabetes, $1,476 spending per person).
+
+Priority Flag =
+VAR avgDia   = CALCULATE([Avg Diabetes 2024], ALL(Countries))
+VAR avgSpend = CALCULATE([Avg Health Spend 2023], ALL(Countries))
+RETURN
+    IF(
+        [Avg Diabetes 2024] > avgDia && [Avg Health Spend 2023] < avgSpend,
+        "High need, low spend",
+        "Other"
+    )
