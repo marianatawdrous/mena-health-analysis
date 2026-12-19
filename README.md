@@ -97,5 +97,3 @@ I checked the same numbers in four tools (pivot table, AVERAGEIFS, SQL, DAX) and
 
 ## Tools
 Excel (Power Query, XLOOKUP, CORREL, pivot tables), SQLite (DB Browser), Power BI (DAX), GitHub.
-
-*I used AI assistance for guidance, including writing some of the SQL queries. I ran and checked all results myself.*
