@@ -32,7 +32,7 @@ Supporting Excel analysis: `analysis/regional-summary.xlsx` (averages and correl
   - [Diabetes prevalence](https://ourworldindata.org/grapher/diabetes-prevalence): share of people aged 20 to 79 with type 1 or type 2 diabetes, age-adjusted. Original source: International Diabetes Federation (Diabetes Atlas), via the World Bank.
   - [Adult obesity](https://ourworldindata.org/grapher/obesity-prevalence-adults-who-gho): share of adults aged 18+ with a BMI of 30 or more. Original source: World Health Organization, Global Health Observatory.
   - [Health expenditure per capita](https://ourworldindata.org/grapher/annual-healthcare-expenditure-per-capita): public plus private spending per person. Original source: WHO Global Health Expenditure Database, via the World Bank.
-- **Periods:** diabetes and obesity are 2024; health spend is 2023 per capita ([confirm unit: current international $ (PPP) or US$]).
+- **Periods:** diabetes and obesity are 2024; health spend is 2023 per capita (US$).
 - **Cleaning (Power Query):** renamed "Other" to "Other MENA" and "United Arab Emirates" to "UAE", set data types, and added a data-quality flag.
 - **Averages are unweighted.** Each country counts equally, regardless of population.
 - **Priority tiers** (calculated column in DAX):
