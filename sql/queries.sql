@@ -88,3 +88,13 @@ SELECT COUNT(*) AS row_count,
        COUNT(DISTINCT Code) AS countries,
        SUM(Diabetes_pct IS NULL) + SUM(Obesity_pct IS NULL) + SUM(Health_spend IS NULL) AS missing_values
 FROM mena_health_clean;
+
+-- Q11: Priority tiers (same rule as the Power BI "Priority Tier" column)
+SELECT Country, Region, Diabetes_pct, ROUND(Health_spend) AS spend_per_person,
+       CASE WHEN Health_spend < 0.5 * (SELECT AVG(Health_spend) FROM mena_health_clean)
+            THEN 'Tier 1: Severe gap'
+            ELSE 'Tier 2: Moderate/Borderline' END AS priority_tier
+FROM mena_health_clean
+WHERE Diabetes_pct > (SELECT AVG(Diabetes_pct) FROM mena_health_clean)
+  AND Health_spend < (SELECT AVG(Health_spend) FROM mena_health_clean)
+ORDER BY priority_tier, Diabetes_pct DESC;
