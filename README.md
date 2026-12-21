@@ -58,6 +58,7 @@ Written for SQLite (tested in DB Browser for SQLite]).
 | Q8 | Do spending groups matter? | `CASE WHEN` |
 | Q9 | High need, low spending countries | subqueries (returns the same 5 countries as the dashboard) |
 | Q10 | Data quality check | `COUNT`, `NULL` checks |
+| Q11 | Priority tiers, same rule as the dashboard | subqueries + CASE WHEN |
 
 
 ### Main DAX
