@@ -2,7 +2,7 @@
 
 A Power BI dashboard that compares diabetes and obesity prevalence with health spending across 20 Middle East and North Africa (MENA) countries, and flags the countries with high need and low spending.
 
-![Overview](images/Overview.png)
+![Overview](images/overview.png)
 
 ## Business question
 
