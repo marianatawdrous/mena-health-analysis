@@ -44,7 +44,7 @@ Which MENA countries have above-average diabetes prevalence but below-average he
 ## SQL analysis
 
 Written for SQLite (tested in DB Browser for SQLite]).
-`sql/queries.sql` has 10 queries on `mena_health_clean` (one row per country) and `obesity_clean` (annual obesity, 1980 to 2024):
+`sql/queries.sql` has 11 queries on `mena_health_clean` (one row per country) and `obesity_clean` (annual obesity, 1980 to 2024):
 
 | Query | Question | Technique |
 |---|---|---|
