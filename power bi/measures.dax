@@ -3,16 +3,24 @@
 // Model: Countries (1) -> Diabetes, Obesity, Spending (many), joined on Code
 // Notes: Diabetes has 2011 and 2024 (plus 2000 for Bahrain only).
 //        Obesity is annual 1980-2024. Spending is annual 2000-2023.
+//        Diabetes and obesity percentages are stored as 16.4 (not 0.164),
+//        so the 2024 measures divide by 100 and use the Percentage format.
 // =====================================================================
 
 
 // ---------- Base measures (one year each, to avoid mixing years) ----------
 
-Avg Diabetes 2024 =
-CALCULATE(AVERAGE(Diabetes[Diabetes_pct]), Diabetes[Year] = 2024)
+Avg Diabetes =
+DIVIDE(
+    CALCULATE(AVERAGE(Diabetes[Diabetes_pct]), Diabetes[Year] = 2024),
+    100
+)
 
 Avg Obesity 2024 =
-CALCULATE(AVERAGE(Obesity[Obesity_pct]), Obesity[Year] = 2024)
+DIVIDE(
+    CALCULATE(AVERAGE(Obesity[Obesity_pct]), Obesity[Year] = 2024),
+    100
+)
 
 Avg Health Spend 2023 =
 CALCULATE(AVERAGE(Spending[Health_Spend]), Spending[Year] = 2023)
@@ -24,7 +32,7 @@ CALCULATE(AVERAGE(Spending[Health_Spend]), Spending[Year] = 2023)
 Diabetes Rank =
 IF(
     HASONEVALUE(Countries[Country]),
-    RANKX(ALL(Countries[Country]), [Avg Diabetes 2024], , DESC)
+    RANKX(ALL(Countries[Country]), [Avg Diabetes], , DESC)
 )
 
 
@@ -65,16 +73,63 @@ COUNTROWS(Countries)
 DIVIDE([Country Count], CALCULATE([Country Count], ALL(Countries)))
 
 
-// ---------- Recommendation flag ----------
+// ---------- Priority (high need, low spend) ----------
 // ALL(Countries) removes slicer filters, so the averages are always
 // the MENA averages (16.4% diabetes, $1,476 spending per person).
 
 Priority Flag =
-VAR avgDia   = CALCULATE([Avg Diabetes 2024], ALL(Countries))
+VAR avgDia   = CALCULATE([Avg Diabetes], ALL(Countries))
 VAR avgSpend = CALCULATE([Avg Health Spend 2023], ALL(Countries))
 RETURN
     IF(
-        [Avg Diabetes 2024] > avgDia && [Avg Health Spend 2023] < avgSpend,
+        [Avg Diabetes] > avgDia && [Avg Health Spend 2023] < avgSpend,
         "High need, low spend",
         "Other"
     )
+
+Gap vs Avg Spend =
+[Avg Health Spend 2023] - CALCULATE([Avg Health Spend 2023], ALL(Countries))
+
+High Need Low Spend =
+CALCULATE(COUNTROWS(Countries), Countries[Priority Tier] <> "Monitor")
+
+
+// ---------- Correlation (country level, 2024 obesity vs 2024 diabetes) ----------
+
+Correlation r =
+VAR t   = ALLSELECTED(Countries)
+VAR mx  = AVERAGEX(t, Countries[Obesity_pct])
+VAR my  = AVERAGEX(t, Countries[Diabetes_pct])
+VAR num = SUMX(t, (Countries[Obesity_pct] - mx) * (Countries[Diabetes_pct] - my))
+VAR den = SQRT(
+              SUMX(t, (Countries[Obesity_pct] - mx) ^ 2)
+            * SUMX(t, (Countries[Diabetes_pct] - my) ^ 2)
+          )
+RETURN
+    DIVIDE(num, den)
+
+
+// =====================================================================
+// Calculated columns on the Countries table
+// =====================================================================
+
+// Tier 1 = diabetes above average and spend below 50% of the average.
+// Tier 2 = diabetes above average and spend below the average.
+Priority Tier =
+VAR AvgD = AVERAGE(Countries[Diabetes_pct])
+VAR AvgS = AVERAGE(Countries[Health_Spend])
+RETURN
+SWITCH(
+    TRUE(),
+    Countries[Diabetes_pct] > AvgD && Countries[Health_Spend] < AvgS * 0.5, "Tier 1: Severe gap",
+    Countries[Diabetes_pct] > AvgD && Countries[Health_Spend] < AvgS,       "Tier 2: Moderate/Borderline",
+    "Monitor"
+)
+
+// Conflict-affected countries: spending data may be unreliable.
+Data_Flag =
+IF(
+    Countries[Country] IN {"Syria", "Yemen", "Libya", "Palestine"},
+    "Verify",
+    "Verified"
+)
