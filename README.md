@@ -23,15 +23,16 @@ Which MENA countries have above-average diabetes prevalence but below-average he
 | Recommendations | Findings, next steps, limitations |
 | Trends | Obesity trend 1980 to 2024 (yearly and 5-year rolling average), change in diabetes prevalence 2011 to 2024 |
 
+Supporting Excel analysis: regional averages and correlations are in the `summary` sheet of `raw-data/mena-health.xlsx`.
 
 ## Method
 
-- **Data:** `data/mena-health.xlsx` with four tables: Countries, Diabetes, Obesity, Spending.
-- **Sources** (all downloaded from [Our World in Data](https://ourworldindata.org); download date: [19 December  2026):
+- **Data:** `raw-data/mena-health.xlsx` with four tables: Countries, Diabetes, Obesity, Spending.
+- **Sources** (all downloaded from [Our World in Data](https://ourworldindata.org); download date: 19 December 2026):
   - [Diabetes prevalence](https://ourworldindata.org/grapher/diabetes-prevalence): share of people aged 20 to 79 with type 1 or type 2 diabetes, age-adjusted. Original source: International Diabetes Federation (Diabetes Atlas), via the World Bank.
   - [Adult obesity](https://ourworldindata.org/grapher/obesity-prevalence-adults-who-gho): share of adults aged 18+ with a BMI of 30 or more. Original source: World Health Organization, Global Health Observatory.
   - [Health expenditure per capita](https://ourworldindata.org/grapher/annual-healthcare-expenditure-per-capita): public plus private spending per person. Original source: WHO Global Health Expenditure Database, via the World Bank.
-- **Periods:** diabetes and obesity are 2024; health spend is 2023 per capita (US$).
+- **Periods:** diabetes and obesity are 2024; health spend is 2023 per capita, in current international $ (PPP).
 - **Cleaning (Power Query):** renamed "Other" to "Other MENA" and "United Arab Emirates" to "UAE", set data types, and added a data-quality flag.
 - **Averages are unweighted.** Each country counts equally, regardless of population.
 - **Priority tiers** (calculated column in DAX):
@@ -41,27 +42,9 @@ Which MENA countries have above-average diabetes prevalence but below-average he
   The 50% cut-off is a judgment call. Algeria sits close to it ($732 against a threshold of about $738).
 - **Data flag:** Syria, Yemen, Libya and Palestine are marked "Verify" because spending figures for conflict-affected countries may be unreliable.
 
-## SQL analysis
+## Power BI measures (DAX)
 
-Written for SQLite (tested in DB Browser for SQLite]).
-`sql/queries.sql` has 11 queries on `mena_health_clean` (one row per country) and `obesity_clean` (annual obesity, 1980 to 2024):
-
-| Query | Question | Technique |
-|---|---|---|
-| Q1 | Top 5 countries by diabetes | `ORDER BY`, `LIMIT` |
-| Q2 | Average diabetes per region | `GROUP BY` |
-| Q3 | Each country vs its region average | window `AVG() OVER (PARTITION BY)` |
-| Q4 | Rank in MENA and within region | `RANK()` |
-| Q5 | Obesity change year over year | `LAG()` |
-| Q6 | Year-over-year change for 2024 only | CTE + `LAG()` |
-| Q7 | Country with the highest obesity each year | CTE + `ROW_NUMBER()` |
-| Q8 | Do spending groups matter? | `CASE WHEN` |
-| Q9 | High need, low spending countries | subqueries (returns the same 5 countries as the dashboard) |
-| Q10 | Data quality check | `COUNT`, `NULL` checks |
-| Q11 | Priority tiers, same rule as the dashboard | subqueries + CASE WHEN |
-
-
-### Main DAX
+The main measures are below. The full list is in `power bi/measures.dax`.
 
 ```
 Avg Diabetes = DIVIDE(CALCULATE(AVERAGE(Diabetes[Diabetes_pct]), Diabetes[Year] = 2024), 100)
@@ -93,6 +76,26 @@ CALCULATE(
 )
 ```
 
+## SQL analysis
+
+Written for SQLite and tested in DB Browser for SQLite.
+
+`sql/queries.sql` has 11 queries on `mena_health_clean` (one row per country) and `obesity_clean` (annual obesity, 1980 to 2024):
+
+| Query | Question | Technique |
+|---|---|---|
+| Q1 | Top 5 countries by diabetes | `ORDER BY`, `LIMIT` |
+| Q2 | Average diabetes per region | `GROUP BY` |
+| Q3 | Each country vs its region average | window `AVG() OVER (PARTITION BY)` |
+| Q4 | Rank in MENA and within region | `RANK()` |
+| Q5 | Obesity change year over year | `LAG()` |
+| Q6 | Year-over-year change for 2024 only | CTE + `LAG()` |
+| Q7 | Country with the highest obesity each year | CTE + `ROW_NUMBER()` |
+| Q8 | Do spending groups matter? | `CASE WHEN` |
+| Q9 | High need, low spending countries | subqueries (returns the same 5 countries as the dashboard) |
+| Q10 | Data quality check | `COUNT`, `NULL` checks |
+| Q11 | Priority tiers, same rule as the dashboard | subqueries + CASE WHEN |
+
 ## Limitations
 
 - Correlation is not causation. The correlations are at country level and do not describe individuals.
@@ -110,10 +113,11 @@ Start prevention and early screening work in Syria and Algeria. Verify Syria's s
 ## Repository structure
 
 ```
-mena-health-dashboard/
+mena-health-analysis/
 ├── README.md
-├── data/        mena-health.xlsx
-├── dashboard/   mena-health.pbix, mena-health.pdf
+├── raw-data/    mena-health.xlsx (data from Our World in Data)
+├── sql/         queries.sql
+├── power bi/    mena-health.pbix, mena-health-dashboard.pdf, measures.dax
 └── images/      overview.png, recommendations.png, trends.png
 ```
 
@@ -121,7 +125,7 @@ To open the report, copy the `.pbix` and the Excel file to your computer, then i
 
 ## Tools
 
-Power BI (Power Query, DAX), Excel.
+Power BI (Power Query, DAX), SQL (SQLite), Excel.
 
 ## About
 
