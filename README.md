@@ -23,10 +23,16 @@ Which MENA countries have above-average diabetes prevalence but below-average he
 | Recommendations | Findings, next steps, limitations |
 | Trends | Obesity trend 1980 to 2024 (yearly and 5-year rolling average), change in diabetes prevalence 2011 to 2024 |
 
+Supporting Excel analysis: `analysis/regional-summary.xlsx` (averages and correlations by region).
+
 ## Method
 
-- **Data:** `data/mena-health.xlsx` with four tables: Countries, Diabetes, Obesity, Spending. Source: [add your data source and download date here].
-- **Periods:** diabetes and obesity are 2024; health spend is 2023 (USD per capita).
+- **Data:** `data/mena-health.xlsx` with four tables: Countries, Diabetes, Obesity, Spending.
+- **Sources** (all downloaded from [Our World in Data](https://ourworldindata.org); download date: [add]):
+  - [Diabetes prevalence](https://ourworldindata.org/grapher/diabetes-prevalence): share of people aged 20 to 79 with type 1 or type 2 diabetes, age-adjusted. Original source: International Diabetes Federation (Diabetes Atlas), via the World Bank.
+  - [Adult obesity](https://ourworldindata.org/grapher/obesity-prevalence-adults-who-gho): share of adults aged 18+ with a BMI of 30 or more. Original source: World Health Organization, Global Health Observatory.
+  - [Health expenditure per capita](https://ourworldindata.org/grapher/annual-healthcare-expenditure-per-capita): public plus private spending per person. Original source: WHO Global Health Expenditure Database, via the World Bank.
+- **Periods:** diabetes and obesity are 2024; health spend is 2023 per capita ([confirm unit: current international $ (PPP) or US$]).
 - **Cleaning (Power Query):** renamed "Other" to "Other MENA" and "United Arab Emirates" to "UAE", set data types, and added a data-quality flag.
 - **Averages are unweighted.** Each country counts equally, regardless of population.
 - **Priority tiers** (calculated column in DAX):
@@ -73,7 +79,8 @@ CALCULATE(
 - Correlation is not causation. The correlations are at country level and do not describe individuals.
 - Spending figures for conflict-affected countries (Syria, Yemen, Libya, Palestine) may be unreliable.
 - Averages are unweighted.
-- The prevalence figures may not separate diagnosed from undiagnosed cases, so they do not measure need on their own.
+- Diabetes figures are modelled estimates, not measured in every country, and they do not measure need on their own.
+- Diabetes covers ages 20 to 79 and obesity covers ages 18+, so the two are not directly comparable.
 - Some changes since 2011 look unusual (Lebanon -7.3, Yemen -4.1, Iran -2.1) and should be verified against the source.
 - For 1980 to 1983 the 5-year rolling average uses fewer than 5 years of data.
 
