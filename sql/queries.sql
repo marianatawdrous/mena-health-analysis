@@ -1,3 +1,4 @@
+-- Dialect: SQLite
 -- Diabetes, Obesity and Health Spending in MENA
 -- Tables: mena_health_clean (Code, Country, Health_spend, Diabetes_pct, Obesity_pct,
 --                            Diabetes_2011, Change_pts, Data_flag, Region)
