@@ -27,7 +27,7 @@ Which MENA countries have above-average diabetes prevalence but below-average he
 ## Method
 
 - **Data:** `data/mena-health.xlsx` with four tables: Countries, Diabetes, Obesity, Spending.
-- **Sources** (all downloaded from [Our World in Data](https://ourworldindata.org); download date: [add]):
+- **Sources** (all downloaded from [Our World in Data](https://ourworldindata.org); download date: [19 December  2026):
   - [Diabetes prevalence](https://ourworldindata.org/grapher/diabetes-prevalence): share of people aged 20 to 79 with type 1 or type 2 diabetes, age-adjusted. Original source: International Diabetes Federation (Diabetes Atlas), via the World Bank.
   - [Adult obesity](https://ourworldindata.org/grapher/obesity-prevalence-adults-who-gho): share of adults aged 18+ with a BMI of 30 or more. Original source: World Health Organization, Global Health Observatory.
   - [Health expenditure per capita](https://ourworldindata.org/grapher/annual-healthcare-expenditure-per-capita): public plus private spending per person. Original source: WHO Global Health Expenditure Database, via the World Bank.
@@ -40,6 +40,24 @@ Which MENA countries have above-average diabetes prevalence but below-average he
   - Monitor: everything else.
   The 50% cut-off is a judgment call. Algeria sits close to it ($732 against a threshold of about $738).
 - **Data flag:** Syria, Yemen, Libya and Palestine are marked "Verify" because spending figures for conflict-affected countries may be unreliable.
+
+## SQL analysis
+
+`sql/queries.sql` has 10 queries on `mena_health_clean` (one row per country) and `obesity_clean` (annual obesity, 1980 to 2024):
+
+| Query | Question | Technique |
+|---|---|---|
+| Q1 | Top 5 countries by diabetes | `ORDER BY`, `LIMIT` |
+| Q2 | Average diabetes per region | `GROUP BY` |
+| Q3 | Each country vs its region average | window `AVG() OVER (PARTITION BY)` |
+| Q4 | Rank in MENA and within region | `RANK()` |
+| Q5 | Obesity change year over year | `LAG()` |
+| Q6 | Year-over-year change for 2024 only | CTE + `LAG()` |
+| Q7 | Country with the highest obesity each year | CTE + `ROW_NUMBER()` |
+| Q8 | Do spending groups matter? | `CASE WHEN` |
+| Q9 | High need, low spending countries | subqueries (returns the same 5 countries as the dashboard) |
+| Q10 | Data quality check | `COUNT`, `NULL` checks |
+
 
 ### Main DAX
 
