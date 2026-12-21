@@ -1,44 +1,34 @@
-# MENA Health: Diabetes, Obesity & Health Spending
+MENA Health: Diabetes, Obesity & Health Spending
 
 A Power BI dashboard that compares diabetes and obesity prevalence with health spending across 20 Middle East and North Africa (MENA) countries, and flags the countries with high need and low spending.
 
-![Overview](images/overview.png)
+Overview
 
-## Business question
+Business question
 
 Which MENA countries have above-average diabetes prevalence but below-average health spending per person, and where should prevention and screening programs look first?
 
-## Key findings
-
-1. **Five of 20 countries are high need, low spend:** Syria, Algeria, Jordan, Egypt and Oman. Each has more diabetes than the MENA average (16.4%) and spends less per person than the average ($1,476).
-2. **Syria and Algeria are the most severe gaps (Tier 1).** Both spend less than half the average, and Syria spends only about $122 per person. They also had the biggest rises in diabetes since 2011 (Algeria +10.5 points, Syria +9.1).
-3. **Obesity has the strongest link with diabetes (r = 0.85).** Higher health spending did not go with lower diabetes: the correlation between spend and diabetes is +0.46, because wealthy Gulf countries also have high rates. This shows a link, not a cause.
-4. Average adult obesity across the 20 countries rose from about 10% in 1980 to about 30% in 2024.
-
-## Dashboard pages
-
-| Page | What it shows |
-|---|---|
-| Overview | KPI cards, priority matrix, obesity vs diabetes scatter (bubble size = health spend), diabetes ranking by country |
-| Recommendations | Findings, next steps, limitations |
-| Trends | Obesity trend 1980 to 2024 (yearly and 5-year rolling average), change in diabetes prevalence 2011 to 2024 |
-
-## Method
-
-- **Data:** `data/mena-health.xlsx` with four tables: Countries, Diabetes, Obesity, Spending. Source: [add your data source and download date here].
-- **Periods:** diabetes and obesity are 2024; health spend is 2023 (USD per capita).
-- **Cleaning (Power Query):** renamed "Other" to "Other MENA" and "United Arab Emirates" to "UAE", set data types, and added a data-quality flag.
-- **Averages are unweighted.** Each country counts equally, regardless of population.
-- **Priority tiers** (calculated column in DAX):
-  - Tier 1, severe gap: diabetes above the average and spend below 50% of the average spend.
-  - Tier 2, moderate or borderline: diabetes above the average and spend below the average.
-  - Monitor: everything else.
-  The 50% cut-off is a judgment call. Algeria sits close to it ($732 against a threshold of about $738).
-- **Data flag:** Syria, Yemen, Libya and Palestine are marked "Verify" because spending figures for conflict-affected countries may be unreliable.
-
-### Main DAX
-
-```
+Key findings
+Five of 20 countries are high need, low spend: Syria, Algeria, Jordan, Egypt and Oman. Each has more diabetes than the MENA average (16.4%) and spends less per person than the average ($1,476).
+Syria and Algeria are the most severe gaps (Tier 1). Both spend less than half the average, and Syria spends only about $122 per person. They also had the biggest rises in diabetes since 2011 (Algeria +10.5 points, Syria +9.1).
+Obesity has the strongest link with diabetes (r = 0.85). Higher health spending did not go with lower diabetes: the correlation between spend and diabetes is +0.46, because wealthy Gulf countries also have high rates. This shows a link, not a cause.
+Average adult obesity across the 20 countries rose from about 10% in 1980 to about 30% in 2024.
+Dashboard pages
+Page	What it shows
+Overview	KPI cards, priority matrix, obesity vs diabetes scatter (bubble size = health spend), diabetes ranking by country
+Recommendations	Findings, next steps, limitations
+Trends	Obesity trend 1980 to 2024 (yearly and 5-year rolling average), change in diabetes prevalence 2011 to 2024
+Method
+Data: data/mena-health.xlsx with four tables: Countries, Diabetes, Obesity, Spending. Source: [add your data source and download date here].
+Periods: diabetes and obesity are 2024; health spend is 2023 (USD per capita).
+Cleaning (Power Query): renamed "Other" to "Other MENA" and "United Arab Emirates" to "UAE", set data types, and added a data-quality flag.
+Averages are unweighted. Each country counts equally, regardless of population.
+Priority tiers (calculated column in DAX):
+Tier 1, severe gap: diabetes above the average and spend below 50% of the average spend.
+Tier 2, moderate or borderline: diabetes above the average and spend below the average.
+Monitor: everything else. The 50% cut-off is a judgment call. Algeria sits close to it ($732 against a threshold of about $738).
+Data flag: Syria, Yemen, Libya and Palestine are marked "Verify" because spending figures for conflict-affected countries may be unreliable.
+Main DAX
 Avg Diabetes = DIVIDE(CALCULATE(AVERAGE(Diabetes[Diabetes_pct]), Diabetes[Year] = 2024), 100)
 
 Avg Obesity 2024 = DIVIDE(CALCULATE(AVERAGE(Obesity[Obesity_pct]), Obesity[Year] = 2024), 100)
@@ -66,37 +56,30 @@ CALCULATE(
     AVERAGE(Obesity[Obesity_pct]),
     FILTER(ALL(Obesity[Year]), Obesity[Year] > y - 5 && Obesity[Year] <= y)
 )
-```
-
-## Limitations
-
-- Correlation is not causation. The correlations are at country level and do not describe individuals.
-- Spending figures for conflict-affected countries (Syria, Yemen, Libya, Palestine) may be unreliable.
-- Averages are unweighted.
-- The prevalence figures may not separate diagnosed from undiagnosed cases, so they do not measure need on their own.
-- Some changes since 2011 look unusual (Lebanon -7.3, Yemen -4.1, Iran -2.1) and should be verified against the source.
-- For 1980 to 1983 the 5-year rolling average uses fewer than 5 years of data.
-
-## Recommendation
+Limitations
+Correlation is not causation. The correlations are at country level and do not describe individuals.
+Spending figures for conflict-affected countries (Syria, Yemen, Libya, Palestine) may be unreliable.
+Averages are unweighted.
+The prevalence figures may not separate diagnosed from undiagnosed cases, so they do not measure need on their own.
+Some changes since 2011 look unusual (Lebanon -7.3, Yemen -4.1, Iran -2.1) and should be verified against the source.
+For 1980 to 1983 the 5-year rolling average uses fewer than 5 years of data.
+Recommendation
 
 Start prevention and early screening work in Syria and Algeria. Verify Syria's spending figure before relying on it. Treat Oman as borderline and keep monitoring it. Before any decision, check how many cases are actually diagnosed in each country.
 
-## Repository structure
-
-```
+Repository structure
 mena-health-dashboard/
 ├── README.md
 ├── data/        mena-health.xlsx
 ├── dashboard/   mena-health.pbix, mena-health.pdf
 └── images/      overview.png, recommendations.png, trends.png
-```
 
-To open the report, copy the `.pbix` and the Excel file to your computer, then in Power BI go to Transform data and change the file path in the Source step of each query to the location of `mena-health.xlsx`.
+To open the report, copy the .pbix and the Excel file to your computer, then in Power BI go to Transform data and change the file path in the Source step of each query to the location of mena-health.xlsx.
 
-## Tools
+Tools
 
 Power BI (Power Query, DAX), Excel.
 
-## About
+About
 
 Built by Mariana Tawdrous, a pharmacist and medical nutrition advisor with 15+ years in healthcare, moving into healthcare and BI analytics in the UAE.
