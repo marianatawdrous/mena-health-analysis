@@ -23,7 +23,6 @@ Which MENA countries have above-average diabetes prevalence but below-average he
 | Recommendations | Findings, next steps, limitations |
 | Trends | Obesity trend 1980 to 2024 (yearly and 5-year rolling average), change in diabetes prevalence 2011 to 2024 |
 
-Supporting Excel analysis: `analysis/regional-summary.xlsx` (averages and correlations by region).
 
 ## Method
 
