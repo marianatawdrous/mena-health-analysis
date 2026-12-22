@@ -22,7 +22,7 @@ DIVIDE(
     100
 )
 
-Avg Health Spend 2023 =
+Avg Health Spend 2023 (int-$) =
 CALCULATE(AVERAGE(Spending[Health_Spend]), Spending[Year] = 2023)
 
 
@@ -38,14 +38,12 @@ IF(
 
 // ---------- Year over year ----------
 // Compares the latest year in context with the year before.
-// Returns BLANK (not a wrong number) if the previous year is missing.
 
 Obesity Change vs Prev Year =
-VAR y    = MAX(Obesity[Year])
-VAR cur  = CALCULATE(AVERAGE(Obesity[Obesity_pct]), Obesity[Year] = y)
-VAR prev = CALCULATE(AVERAGE(Obesity[Obesity_pct]), Obesity[Year] = y - 1)
+VAR y = MAX(Obesity[Year])
 RETURN
-    IF(ISBLANK(prev), BLANK(), cur - prev)
+    CALCULATE(AVERAGE(Obesity[Obesity_pct]), Obesity[Year] = y)
+  - CALCULATE(AVERAGE(Obesity[Obesity_pct]), Obesity[Year] = y - 1)
 
 
 // ---------- Trend ----------
@@ -79,16 +77,16 @@ DIVIDE([Country Count], CALCULATE([Country Count], ALL(Countries)))
 
 Priority Flag =
 VAR avgDia   = CALCULATE([Avg Diabetes], ALL(Countries))
-VAR avgSpend = CALCULATE([Avg Health Spend 2023], ALL(Countries))
+VAR avgSpend = CALCULATE([Avg Health Spend 2023 (int-$)], ALL(Countries))
 RETURN
     IF(
-        [Avg Diabetes] > avgDia && [Avg Health Spend 2023] < avgSpend,
+        [Avg Diabetes] > avgDia && [Avg Health Spend 2023 (int-$)] < avgSpend,
         "High need, low spend",
         "Other"
     )
 
 Gap vs Avg Spend =
-[Avg Health Spend 2023] - CALCULATE([Avg Health Spend 2023], ALL(Countries))
+[Avg Health Spend 2023 (int-$)] - CALCULATE([Avg Health Spend 2023 (int-$)], ALL(Countries))
 
 High Need Low Spend =
 CALCULATE(COUNTROWS(Countries), Countries[Priority Tier] <> "Monitor")
@@ -126,10 +124,11 @@ SWITCH(
     "Monitor"
 )
 
-// Conflict-affected countries: spending data may be unreliable.
-Data_Flag =
+// Verify = country is on the World Bank FY26 fragile and conflict-affected list;
+// its figures may be less reliable.
+Data flag = 
 IF(
-    Countries[Country] IN {"Syria", "Yemen", "Libya", "Palestine"},
+    Countries[Country] IN {"Syria","Yemen","Libya","Palestine","Lebanon","Iraq"},
     "Verify",
     "Verified"
 )
