@@ -1,8 +1,8 @@
-# MENA Health: Diabetes, Obesity \& Health Spending
+# MENA Health: Diabetes, Obesity & Health Spending
 
 A Power BI dashboard that compares diabetes and obesity prevalence with health spending across 20 Middle East and North Africa (MENA) countries, and flags the countries with high need and low spending.
 
-!\[overview](images/overview.png)
+![Overview](images/overview.png)
 
 ## Business question
 
@@ -17,64 +17,62 @@ Which MENA countries have above-average diabetes prevalence but below-average he
 
 ## Dashboard pages
 
-|Page|What it shows|
-|-|-|
-|Overview|KPI cards, priority matrix, obesity vs diabetes scatter (bubble size = health spend), diabetes ranking by country|
-|Recommendations|Findings, next steps, limitations|
-|Trends|Obesity trend 1980 to 2024 (yearly and 5-year rolling average), change in diabetes prevalence 2011 to 2024|
+| Page | What it shows |
+|---|---|
+| Overview | KPI cards, priority matrix, obesity vs diabetes scatter (bubble size = health spend), diabetes ranking by country |
+| Recommendations | Findings, next steps, limitations |
+| Trends | Obesity trend 1980 to 2024 (yearly and 5-year rolling average), change in diabetes prevalence 2011 to 2024 |
 
 Supporting Excel analysis: regional averages and correlations are in the `summary` sheet of `raw-data/mena-health.xlsx`.
 
 ## Method
 
-* **Data:** `raw-data/mena-health.xlsx` with four tables: Countries, Diabetes, Obesity, Spending.
-* **Sources** (all downloaded from [Our World in Data](https://ourworldindata.org); download date: 10 December 2026):
-
-  * [Diabetes prevalence](https://ourworldindata.org/grapher/diabetes-prevalence): share of people aged 20 to 79 with type 1 or type 2 diabetes, age-adjusted. Original source: International Diabetes Federation (Diabetes Atlas), via the World Bank.
-  * [Adult obesity](https://ourworldindata.org/grapher/obesity-prevalence-adults-who-gho): share of adults aged 18+ with a BMI of 30 or more. Original source: World Health Organization, Global Health Observatory.
-  * [Health expenditure per capita](https://ourworldindata.org/grapher/annual-healthcare-expenditure-per-capita): public plus private spending per person. Original source: WHO Global Health Expenditure Database, via the World Bank.
-* **Periods:** diabetes and obesity are 2024; health spend is 2023 per capita, in current international $ (PPP).
-* **Cleaning (Power Query):** renamed "Other" to "Other MENA" and "United Arab Emirates" to "UAE", set data types, and added a data-quality flag.
-* **Averages are unweighted.** Each country counts equally, regardless of population.
-* **Priority tiers** (calculated column in DAX):
-
-  * Tier 1, severe gap: diabetes above the average and spend below 50% of the average spend.
-  * Tier 2, moderate or borderline: diabetes above the average and spend below the average.
-  * Monitor: everything else.
-The 50% cut-off is a judgment call. Algeria sits close to it ($732 against a threshold of about $738).
-* **Data flag:** Syria, Yemen, Libya, Palestine, Lebanon and Iraq are marked "Verify" because they are on the World Bank FY26 [fragile and conflict-affected list](https://thedocs.worldbank.org/en/doc/5c7e4e268baaafa6ef38d924be9279be-0090082025/original/FCSListFY26.pdf), so their figures may be less reliable.
+- **Data:** `raw-data/mena-health.xlsx` with four tables: Countries, Diabetes, Obesity, Spending.
+- **Sources** (all downloaded from [Our World in Data](https://ourworldindata.org); download date: 19 December 2026):
+  - [Diabetes prevalence](https://ourworldindata.org/grapher/diabetes-prevalence): share of people aged 20 to 79 with type 1 or type 2 diabetes, age-adjusted. Original source: International Diabetes Federation (Diabetes Atlas), via the World Bank.
+  - [Adult obesity](https://ourworldindata.org/grapher/obesity-prevalence-adults-who-gho): share of adults aged 18+ with a BMI of 30 or more. Original source: World Health Organization, Global Health Observatory.
+  - [Health expenditure per capita](https://ourworldindata.org/grapher/annual-healthcare-expenditure-per-capita): public plus private spending per person. Original source: WHO Global Health Expenditure Database, via the World Bank.
+- **Periods:** diabetes and obesity are 2024; health spend is 2023 per capita, in current international $ (PPP).
+- **Cleaning (Power Query):** renamed "Other" to "Other MENA" and "United Arab Emirates" to "UAE", set data types, and added a data-quality flag.
+- **Averages are unweighted.** Each country counts equally, regardless of population.
+- **Priority tiers** (calculated column in DAX):
+  - Tier 1, severe gap: diabetes above the average and spend below 50% of the average spend.
+  - Tier 2, moderate or borderline: diabetes above the average and spend below the average.
+  - Monitor: everything else.
+  The 50% cut-off is a judgment call. Algeria sits close to it ($732 against a threshold of about $738).
+- **Data flag:** Syria, Yemen, Libya, Palestine, Lebanon and Iraq are marked "Verify" because they are on the World Bank FY26 [fragile and conflict-affected list](https://thedocs.worldbank.org/en/doc/5c7e4e268baaafa6ef38d924be9279be-0090082025/original/FCSListFY26.pdf), so their figures may be less reliable.
 
 ## Power BI measures (DAX)
 
 The main measures are below. The full list is in `power bi/measures.dax`.
 
 ```
-Avg Diabetes = DIVIDE(CALCULATE(AVERAGE(Diabetes\[Diabetes\_pct]), Diabetes\[Year] = 2024), 100)
+Avg Diabetes = DIVIDE(CALCULATE(AVERAGE(Diabetes[Diabetes_pct]), Diabetes[Year] = 2024), 100)
 
-Avg Obesity 2024 = DIVIDE(CALCULATE(AVERAGE(Obesity\[Obesity\_pct]), Obesity\[Year] = 2024), 100)
+Avg Obesity 2024 = DIVIDE(CALCULATE(AVERAGE(Obesity[Obesity_pct]), Obesity[Year] = 2024), 100)
 
-Avg Health Spend 2023 (int-$) = CALCULATE(AVERAGE(Spending\[Health\_Spend]), Spending\[Year] = 2023)
+Avg Health Spend 2023 (int-$) = CALCULATE(AVERAGE(Spending[Health_Spend]), Spending[Year] = 2023)
 
 Gap vs Avg Spend =
-\[Avg Health Spend 2023 (int-$)] - CALCULATE(\[Avg Health Spend 2023 (int-$)], ALL(Countries))
+[Avg Health Spend 2023 (int-$)] - CALCULATE([Avg Health Spend 2023 (int-$)], ALL(Countries))
 
 Priority Tier =
-VAR AvgD = AVERAGE(Countries\[Diabetes\_pct])
-VAR AvgS = AVERAGE(Countries\[Health\_Spend])
+VAR AvgD = AVERAGE(Countries[Diabetes_pct])
+VAR AvgS = AVERAGE(Countries[Health_Spend])
 RETURN
 SWITCH(
     TRUE(),
-    Countries\[Diabetes\_pct] > AvgD \&\& Countries\[Health\_Spend] < AvgS \* 0.5, "Tier 1: Severe gap",
-    Countries\[Diabetes\_pct] > AvgD \&\& Countries\[Health\_Spend] < AvgS, "Tier 2: Moderate/Borderline",
+    Countries[Diabetes_pct] > AvgD && Countries[Health_Spend] < AvgS * 0.5, "Tier 1: Severe gap",
+    Countries[Diabetes_pct] > AvgD && Countries[Health_Spend] < AvgS, "Tier 2: Moderate/Borderline",
     "Monitor"
 )
 
 Obesity 5Y Rolling Avg =
-VAR y = MAX(Obesity\[Year])
+VAR y = MAX(Obesity[Year])
 RETURN
 CALCULATE(
-    AVERAGE(Obesity\[Obesity\_pct]),
-    FILTER(ALL(Obesity\[Year]), Obesity\[Year] > y - 5 \&\& Obesity\[Year] <= y)
+    AVERAGE(Obesity[Obesity_pct]),
+    FILTER(ALL(Obesity[Year]), Obesity[Year] > y - 5 && Obesity[Year] <= y)
 )
 ```
 
@@ -82,31 +80,31 @@ CALCULATE(
 
 Written for SQLite and tested in DB Browser for SQLite.
 
-`sql/queries.sql` has 11 queries on `mena\_health\_clean` (one row per country) and `obesity\_clean` (annual obesity, 1980 to 2024):
+`sql/queries.sql` has 11 queries on `mena_health_clean` (one row per country) and `obesity_clean` (annual obesity, 1980 to 2024):
 
-|Query|Question|Technique|
-|-|-|-|
-|Q1|Top 5 countries by diabetes|`ORDER BY`, `LIMIT`|
-|Q2|Average diabetes per region|`GROUP BY`|
-|Q3|Each country vs its region average|window `AVG() OVER (PARTITION BY)`|
-|Q4|Rank in MENA and within region|`RANK()`|
-|Q5|Obesity change year over year|`LAG()`|
-|Q6|Year-over-year change for 2024 only|CTE + `LAG()`|
-|Q7|Country with the highest obesity each year|CTE + `ROW\_NUMBER()`|
-|Q8|Do spending groups matter?|`CASE WHEN`|
-|Q9|High need, low spending countries|subqueries (returns the same 5 countries as the dashboard)|
-|Q10|Data quality check|`COUNT`, `NULL` checks|
-|Q11|Priority tiers, same rule as the dashboard|subqueries + CASE WHEN|
+| Query | Question | Technique |
+|---|---|---|
+| Q1 | Top 5 countries by diabetes | `ORDER BY`, `LIMIT` |
+| Q2 | Average diabetes per region | `GROUP BY` |
+| Q3 | Each country vs its region average | window `AVG() OVER (PARTITION BY)` |
+| Q4 | Rank in MENA and within region | `RANK()` |
+| Q5 | Obesity change year over year | `LAG()` |
+| Q6 | Year-over-year change for 2024 only | CTE + `LAG()` |
+| Q7 | Country with the highest obesity each year | CTE + `ROW_NUMBER()` |
+| Q8 | Do spending groups matter? | `CASE WHEN` |
+| Q9 | High need, low spending countries | subqueries (returns the same 5 countries as the dashboard) |
+| Q10 | Data quality check | `COUNT`, `NULL` checks |
+| Q11 | Priority tiers, same rule as the dashboard | subqueries + CASE WHEN |
 
 ## Limitations
 
-* Correlation is not causation. The correlations are at country level and do not describe individuals.
-* Figures for countries on the World Bank FY26 fragile and conflict-affected list (Syria, Yemen, Libya, Palestine, Lebanon, Iraq) may be less reliable.
-* Averages are unweighted.
-* Diabetes figures are modelled estimates, not measured in every country, and they do not measure need on their own.
-* Diabetes covers ages 20 to 79 and obesity covers ages 18+, so the two are not directly comparable.
-* Some changes since 2011 look unusual (Lebanon -7.3, Yemen -4.1, Iran -2.1) and should be verified against the source.
-* For 1980 to 1983 the 5-year rolling average uses fewer than 5 years of data.
+- Correlation is not causation. The correlations are at country level and do not describe individuals.
+- Figures for countries on the World Bank FY26 fragile and conflict-affected list (Syria, Yemen, Libya, Palestine, Lebanon, Iraq) may be less reliable.
+- Averages are unweighted.
+- Diabetes figures are modelled estimates, not measured in every country, and they do not measure need on their own.
+- Diabetes covers ages 20 to 79 and obesity covers ages 18+, so the two are not directly comparable.
+- Some changes since 2011 look unusual (Lebanon -7.3, Yemen -4.1, Iran -2.1) and should be verified against the source.
+- For 1980 to 1983 the 5-year rolling average uses fewer than 5 years of data.
 
 ## Recommendation
 
@@ -132,4 +130,3 @@ Power BI (Power Query, DAX), SQL (SQLite), Excel.
 ## About
 
 Built by Mariana Tawdrous, a pharmacist and medical nutrition advisor with 15+ years in healthcare, moving into healthcare and BI analytics in the UAE.
-
