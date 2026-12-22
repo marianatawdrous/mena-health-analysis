@@ -65,7 +65,7 @@ FROM ranked
 WHERE rn = 1
 ORDER BY Year;
 
--- Q8: Do spending groups matter?
+-- Q8: Do spending groups with "int-$" matter?
 SELECT CASE WHEN Health_spend < 1000 THEN '1 Low (under $1,000)'
             WHEN Health_spend < 2500 THEN '2 Medium ($1,000-2,499)'
             ELSE '3 High ($2,500+)' END AS spend_group,
