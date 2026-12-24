@@ -28,7 +28,7 @@ Supporting Excel analysis: regional averages and correlations are in the `summar
 ## Method
 
 - **Data:** `raw-data/mena-health.xlsx` with four tables: Countries, Diabetes, Obesity, Spending.
-- **Sources** (all downloaded from [Our World in Data](https://ourworldindata.org); download date: 10 December 2026):
+- **Sources** (all downloaded from [Our World in Data](https://ourworldindata.org); download date: 17 December 2026):
   - [Diabetes prevalence](https://ourworldindata.org/grapher/diabetes-prevalence): share of people aged 20 to 79 with type 1 or type 2 diabetes, age-adjusted. Original source: International Diabetes Federation (Diabetes Atlas), via the World Bank.
   - [Adult obesity](https://ourworldindata.org/grapher/obesity-prevalence-adults-who-gho): share of adults aged 18+ with a BMI of 30 or more. Original source: World Health Organization, Global Health Observatory.
   - [Health expenditure per capita](https://ourworldindata.org/grapher/annual-healthcare-expenditure-per-capita): public plus private spending per person. Original source: WHO Global Health Expenditure Database, via the World Bank.
